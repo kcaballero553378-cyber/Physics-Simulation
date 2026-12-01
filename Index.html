@@ -1,0 +1,1144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroLab - Hydrostatic Pressure</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #edf3f8;
+    color: #203448;
+}
+
+header {
+    background: linear-gradient(120deg, #073b60, #087eae);
+    color: white;
+    padding: 27px 20px;
+}
+
+.header-content {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+header p {
+    margin: 0;
+    color: #d5edf8;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 0 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.card {
+    background: white;
+    border: 1px solid #dce8f1;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(24, 60, 85, 0.07);
+    margin-bottom: 18px;
+    transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.card:hover {
+    box-shadow: 0 9px 25px rgba(24, 85, 125, 0.11);
+}
+
+.card h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+    color: #164d70;
+}
+
+.subtitle {
+    color: #718394;
+    font-size: 13px;
+    margin-top: -12px;
+    margin-bottom: 18px;
+}
+
+.tank-area {
+    height: 370px;
+    background: #eaf6fc;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.depth-ruler {
+    position: relative;
+    width: 48px;
+    height: 305px;
+    flex: 0 0 48px;
+    color: #164d70;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.ruler-heading {
+    position: absolute;
+    top: -19px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .5px;
+}
+
+.ruler-track {
+    position: absolute;
+    top: 10px;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+}
+
+.ruler-mark {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    border-top: 1px solid #64869a;
+}
+
+.ruler-mark::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -1px;
+    width: 10px;
+    border-top: 2px solid #64869a;
+}
+
+.ruler-mark span {
+    position: absolute;
+    left: 0;
+    top: -7px;
+    background: #eaf6fc;
+    padding-right: 3px;
+}
+
+.ruler-mark.major::before {
+    width: 15px;
+    border-color: #164d70;
+}
+
+.tank {
+    position: relative;
+    width: 235px;
+    height: 305px;
+    border: 5px solid #54758b;
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: #d9f2ff;
+    overflow: hidden;
+}
+
+.water {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        180deg,
+        rgba(65, 192, 230, 0.75),
+        rgba(0, 113, 184, 0.92)
+    );
+}
+
+.wave {
+    position: absolute;
+    top: -12px;
+    left: -50%;
+    width: 200%;
+    height: 25px;
+    border-radius: 45%;
+    background: #80ddf2;
+    animation: wave 4s linear infinite;
+}
+
+.wave.two {
+    top: -8px;
+    opacity: 0.5;
+    animation-duration: 6s;
+    animation-direction: reverse;
+}
+
+@keyframes wave {
+    0% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(35px) rotate(5deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+}
+
+.sensor-line {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    height: 0;
+    border-left: 2px dashed white;
+    transform: translateX(-50%);
+    z-index: 2;
+}
+
+.sensor {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ffc83d;
+    border: 4px solid #a96c08;
+    transform: translate(-50%, -50%);
+    transition: top 0.25s ease;
+    z-index: 4;
+}
+
+.sensor::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 22px;
+    background: #a96c08;
+    left: 9px;
+    top: 22px;
+}
+
+.sensor-label {
+    position: absolute;
+    left: calc(50% + 24px);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    z-index: 4;
+}
+
+.surface-label {
+    position: absolute;
+    top: 13px;
+    left: 8px;
+    font-size: 11px;
+    color: #064b73;
+    font-weight: bold;
+    z-index: 3;
+}
+
+.bottom-label {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 11px;
+    z-index: 3;
+}
+
+.controls {
+    margin-bottom: 22px;
+}
+
+label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.value {
+    color: #087eae;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #078bbd;
+    cursor: pointer;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd9e2;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    color: #203448;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+button {
+    flex: 1;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #087eae;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #075c85;
+}
+
+button.secondary {
+    background: #e6f0f5;
+    color: #164d70;
+}
+
+button.secondary:hover {
+    background: #d5e5ee;
+}
+
+.pressure-display {
+    background: linear-gradient(120deg, #0b527b, #087eae);
+    color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.pressure-display small {
+    color: #d5edf8;
+}
+
+.pressure-display h1 {
+    margin: 10px 0 0;
+    font-size: 35px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.result {
+    background: #eff6fa;
+    padding: 14px;
+    border-radius: 9px;
+    border: 1px solid #e1edf4;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.result:hover {
+    background: #e8f4fa;
+    transform: translateY(-2px);
+}
+
+.result small {
+    color: #718394;
+    font-size: 12px;
+}
+
+.result h3 {
+    margin: 7px 0 0;
+    font-size: 18px;
+    color: #087eae;
+}
+
+.formula {
+    margin-top: 16px;
+    padding: 15px;
+    background: #f1f6f9;
+    border-radius: 9px;
+    line-height: 1.8;
+    font-size: 14px;
+    border: 1px solid #e1ebf1;
+}
+
+.formula strong {
+    color: #164d70;
+}
+
+.calculation-steps {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.calculation-step {
+    padding: 11px 12px;
+    background: #ffffff;
+    border: 1px solid #e0eaf0;
+    border-radius: 8px;
+    line-height: 1.65;
+}
+
+.calculation-step strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #164d70;
+}
+
+.calculation-answer {
+    background: #e5f4fb;
+    border-color: #b9ddeb;
+}
+
+.calculation-answer span {
+    color: #087eae;
+    font-weight: bold;
+}
+
+.calculation-card {
+    margin-top: 0;
+}
+
+.graph-card {
+    margin-top: 0;
+    border: 1px solid #dce8f1;
+}
+
+canvas {
+    width: 100%;
+    height: 250px;
+    display: block;
+}
+
+.explanation {
+    padding: 16px;
+    background: #eaf6fc;
+    border-left: 4px solid #087eae;
+    border-radius: 8px;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #748798;
+    font-size: 12px;
+}
+
+/* Water appearance and underwater bubbles */
+.water {
+    background: linear-gradient(
+        180deg,
+        rgba(91, 190, 225, .82) 0%,
+        rgba(37, 145, 199, .91) 48%,
+        rgba(13, 91, 157, .97) 100%
+    );
+    overflow: hidden;
+}
+
+.water::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        112deg,
+        transparent 0 42px,
+        rgba(255,255,255,.055) 43px 45px,
+        transparent 46px 85px
+    );
+    animation: underwaterDrift 14s linear infinite;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -14px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 50%;
+    background: rgba(225,248,255,.22);
+    z-index: 1;
+    pointer-events: none;
+    animation: bubbleRise var(--duration, 6s) linear infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+.bubble.small {
+    width: 4px;
+    height: 4px;
+}
+
+.bubble.large {
+    width: 10px;
+    height: 10px;
+}
+
+@keyframes bubbleRise {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+    }
+    12% {
+        opacity: .75;
+    }
+    85% {
+        opacity: .55;
+    }
+    100% {
+        transform: translate3d(var(--drift, 10px), -330px, 0);
+        opacity: 0;
+    }
+}
+
+@keyframes underwaterDrift {
+    from { transform: translateX(-12px); }
+    to { transform: translateX(12px); }
+}
+
+.wave {
+    background: #9ce4f4;
+    opacity: .88;
+    height: 19px;
+}
+
+.wave.two {
+    background: #d0f4fa;
+    opacity: .48;
+}
+
+.controls input[type="range"] {
+    accent-color: #078bbd;
+}
+
+.pressure-display {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+@media(max-width: 750px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    .tank-area {
+        height: 340px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>HydroLab</h1>
+        <p>Interactive Hydrostatic Pressure Simulation</p>
+    </div>
+</header>
+
+<main class="container">
+
+<div class="grid">
+
+    <!-- WATER TANK -->
+    <section class="card">
+        <h2>Water Tank Visualization</h2>
+        <p class="subtitle">Move the sensor to observe pressure changes.</p>
+
+        <div class="tank-area">
+            <div class="depth-ruler">
+                <div class="ruler-heading">DEPTH (m)</div>
+                <div class="ruler-track" id="rulerTrack"></div>
+            </div>
+
+            <div class="tank">
+                <div class="water">
+                    <div class="wave"></div>
+                    <div class="wave two"></div>
+                </div>
+
+                <div class="surface-label">LIQUID SURFACE</div>
+                <div class="sensor-line" id="sensorLine"></div>
+                <div class="sensor" id="sensor"></div>
+
+                <div class="sensor-label" id="sensorLabel">
+                    Pressure Sensor
+                </div>
+
+                <div class="bottom-label">TANK BOTTOM</div>
+            </div>
+        </div>
+
+        <p style="text-align:center;color:#718394;font-size:12px;">
+            <span style="color:#d99b16;">●</span>
+            Yellow object = Pressure sensor
+        </p>
+    </section>
+
+    <!-- CONTROLS AND RESULTS -->
+    <section class="card">
+        <h2>Simulation Controls</h2>
+        <p class="subtitle">Change the variables below.</p>
+
+        <div class="controls">
+            <label>
+                Water Depth
+                <span class="value" id="depthText">5.0 m</span>
+            </label>
+
+            <input type="range" id="depth"
+                   min="0" max="10" step="0.1" value="5">
+        </div>
+
+        <div class="controls">
+            <label>Select Liquid</label>
+
+            <select id="liquid">
+                <option value="1000">Fresh Water</option>
+                <option value="1025">Seawater</option>
+                <option value="850">Oil</option>
+            </select>
+        </div>
+
+        <div class="pressure-display">
+            <small>CALCULATED HYDROSTATIC PRESSURE</small>
+            <h1 id="pressure">49.05 kPa</h1>
+            <small>Pressure exerted by the liquid</small>
+        </div>
+
+        <div class="results">
+            <div class="result">
+                <small>Liquid Density</small>
+                <h3 id="density">1000 kg/m³</h3>
+            </div>
+
+            <div class="result">
+                <small>Current Depth</small>
+                <h3 id="depthResult">5.0 m</h3>
+            </div>
+
+            <div class="result">
+                <small>Gravity</small>
+                <h3>9.81 m/s²</h3>
+            </div>
+
+            <div class="result">
+                <small>Pressure in Pa</small>
+                <h3 id="pressurePa">49,050 Pa</h3>
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button onclick="resetSimulation()">Reset Simulation</button>
+            <button class="secondary" onclick="setMaximum()">Maximum Depth</button>
+        </div>
+    </section>
+
+</div>
+
+<!-- SEPARATE CALCULATION CARD -->
+<section class="card calculation-card">
+    <h2>Calculation Procedure</h2>
+    <p class="subtitle">Follow the steps to see how hydrostatic pressure is calculated.</p>
+
+    <div class="formula">
+        <strong>Hydrostatic Pressure Formula</strong><br>
+        P = ρ × g × h
+
+        <hr style="border:0;border-top:1px solid #d7e3eb;">
+
+        <div id="calculation" class="calculation-steps">
+            <div class="calculation-step">
+                <strong>1. Given:</strong>
+                ρ = 1000 kg/m³, g = 9.81 m/s², h = 5.0 m
+            </div>
+
+            <div class="calculation-step">
+                <strong>2. Formula:</strong>
+                P = ρ × g × h
+            </div>
+
+            <div class="calculation-step">
+                <strong>3. Substitution:</strong>
+                P = 1000 × 9.81 × 5.0
+            </div>
+
+            <div class="calculation-step">
+                <strong>4. Solution:</strong>
+                P = 49,050 Pa
+            </div>
+
+            <div class="calculation-step calculation-answer">
+                <strong>5. Final Answer:</strong>
+                <span>49.05 kPa</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GRAPH -->
+<section class="card graph-card">
+    <h2>Pressure vs. Depth Graph</h2>
+    <p class="subtitle">
+        The graph shows how liquid pressure increases with depth.
+    </p>
+
+    <canvas id="graph" width="800" height="300"></canvas>
+</section>
+
+<!-- EXPLANATION -->
+<section class="card">
+    <h2>Simulation Analysis</h2>
+
+    <div class="explanation" id="explanation">
+        At 5 meters deep, fresh water produces a hydrostatic
+        pressure of 49.05 kPa.
+    </div>
+</section>
+
+</main>
+
+<footer>
+    HydroLab | Physics Coding and Simulation Project
+</footer>
+
+<script>
+
+// Gravitational acceleration
+const gravity = 9.81;
+
+// Get the simulation controls
+const depthSlider = document.getElementById("depth");
+const liquidSelect = document.getElementById("liquid");
+
+// Get the simulation objects
+const sensor = document.getElementById("sensor");
+const sensorLine = document.getElementById("sensorLine");
+const sensorLabel = document.getElementById("sensorLabel");
+
+// Create ruler markings from 0 to 10 meters
+function createRuler() {
+    const rulerTrack = document.getElementById("rulerTrack");
+    rulerTrack.innerHTML = "";
+
+    for (let meter = 0; meter <= 10; meter++) {
+        const mark = document.createElement("div");
+
+        mark.className =
+            "ruler-mark" + (meter % 2 === 0 ? " major" : "");
+
+        mark.style.top = (meter / 10 * 100) + "%";
+        mark.innerHTML = "<span>" + meter + "</span>";
+
+        rulerTrack.appendChild(mark);
+    }
+}
+
+// Update all simulation values
+function updateSimulation() {
+
+    // Read the selected values
+    const depth = Number(depthSlider.value);
+    const density = Number(liquidSelect.value);
+
+    // Calculate hydrostatic pressure
+    const pressure = density * gravity * depth;
+    const pressureKPa = pressure / 1000;
+
+    // Update depth and density
+    document.getElementById("depthText").textContent =
+        depth.toFixed(1) + " m";
+
+    document.getElementById("depthResult").textContent =
+        depth.toFixed(1) + " m";
+
+    document.getElementById("density").textContent =
+        density + " kg/m³";
+
+    // Update pressure readings
+    document.getElementById("pressure").textContent =
+        pressureKPa.toFixed(2) + " kPa";
+
+    document.getElementById("pressurePa").textContent =
+        pressure.toLocaleString("en-US",
+        {maximumFractionDigits: 2}) + " Pa";
+
+    // Display the complete mathematical calculation procedure
+    const liquidName = getLiquidName(density);
+
+    const pressureText = pressure.toLocaleString("en-US", {
+        maximumFractionDigits: 2
+    });
+
+    const pressureKPaText = pressureKPa.toFixed(2);
+
+    document.getElementById("calculation").innerHTML =
+        '<div class="calculation-step">' +
+            '<strong>1. Given:</strong>' +
+            'Liquid: ' + liquidName + '<br>' +
+            'ρ = ' + density + ' kg/m³<br>' +
+            'g = ' + gravity + ' m/s²<br>' +
+            'h = ' + depth.toFixed(1) + ' m' +
+        '</div>' +
+
+        '<div class="calculation-step">' +
+            '<strong>2. Formula:</strong>' +
+            'P = ρ × g × h' +
+        '</div>' +
+
+        '<div class="calculation-step">' +
+            '<strong>3. Substitution:</strong>' +
+            'P = ' + density + ' × ' + gravity + ' × ' + depth.toFixed(1) +
+        '</div>' +
+
+        '<div class="calculation-step">' +
+            '<strong>4. Solution:</strong>' +
+            'P = ' + pressureText + ' Pa' +
+        '</div>' +
+
+        '<div class="calculation-step">' +
+            '<strong>5. Conversion to kPa:</strong>' +
+            'P = ' + pressureText + ' ÷ 1,000 = ' + pressureKPaText + ' kPa' +
+        '</div>' +
+
+        '<div class="calculation-step calculation-answer">' +
+            '<strong>6. Final Answer:</strong>' +
+            '<span>' + pressureKPaText + ' kPa</span>' +
+        '</div>';
+
+    // Move the pressure sensor
+    const position = 10 + (depth / 10) * 275;
+
+    sensor.style.top = position + "px";
+    sensorLine.style.height = (position - 10) + "px";
+    sensorLabel.style.top = position + "px";
+
+    // Update the explanation
+    let explanation = "";
+
+    if (depth === 0) {
+        explanation =
+            "The sensor is at the liquid surface. " +
+            "The hydrostatic gauge pressure is zero because " +
+            "there is no liquid depth above the sensor.";
+    } else {
+        explanation =
+            "At a depth of " + depth.toFixed(1) +
+            " meters, " + getLiquidName(density) +
+            " produces a hydrostatic pressure of " +
+            pressureKPa.toFixed(2) + " kPa. ";
+
+        explanation +=
+            "The deeper the sensor goes, the greater " +
+            "the pressure exerted by the liquid.";
+    }
+
+    document.getElementById("explanation").textContent =
+        explanation;
+
+    // Update the pressure graph
+    drawGraph(density, depth);
+}
+
+// Get the selected liquid name
+function getLiquidName(density) {
+
+    if (density === 1000) {
+        return "fresh water";
+    }
+
+    if (density === 1025) {
+        return "seawater";
+    }
+
+    return "oil";
+}
+
+// Draw the pressure graph
+function drawGraph(density, currentDepth) {
+
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    const width = rect.width;
+    const height = 250;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const left = 67;
+    const right = 22;
+    const top = 24;
+    const bottom = 48;
+
+    const graphWidth = width - left - right;
+    const graphHeight = height - top - bottom;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Background
+    ctx.fillStyle = "#fbfdff";
+    ctx.fillRect(left, top, graphWidth, graphHeight);
+
+    // Grid and Y-axis labels
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#637887";
+    ctx.strokeStyle = "#e5edf3";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 120; i += 20) {
+
+        const y =
+            top + graphHeight - (i / 120) * graphHeight;
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.textAlign = "right";
+        ctx.fillText(i, left - 12, y + 4);
+    }
+
+    // X-axis grid and labels
+    for (let i = 0; i <= 10; i += 2) {
+
+        const x =
+            left + (i / 10) * graphWidth;
+
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, top + graphHeight);
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillText(i, x, height - 27);
+    }
+
+    // Pressure curve
+    ctx.beginPath();
+
+    for (let i = 0; i <= 200; i++) {
+
+        const depth = i / 20;
+        const pressure = density * gravity * depth / 1000;
+
+        const x =
+            left + (depth / 10) * graphWidth;
+
+        const y =
+            top + graphHeight - (pressure / 120) * graphHeight;
+
+        if (i === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
+    }
+
+    // Soft area below the curve
+    ctx.lineTo(left + graphWidth, top + graphHeight);
+    ctx.lineTo(left, top + graphHeight);
+    ctx.closePath();
+
+    const area =
+        ctx.createLinearGradient(0, top, 0, top + graphHeight);
+
+    area.addColorStop(0, "rgba(7, 137, 199, 0.20)");
+    area.addColorStop(1, "rgba(7, 137, 199, 0.015)");
+
+    ctx.fillStyle = area;
+    ctx.fill();
+
+    // Draw the curve on top of the area
+    ctx.beginPath();
+
+    for (let i = 0; i <= 200; i++) {
+
+        const depth = i / 20;
+        const pressure = density * gravity * depth / 1000;
+
+        const x =
+            left + (depth / 10) * graphWidth;
+
+        const y =
+            top + graphHeight - (pressure / 120) * graphHeight;
+
+        if (i === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
+    }
+
+    ctx.strokeStyle = "#087eae";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Current depth guide and marker
+    const currentPressure =
+        density * gravity * currentDepth / 1000;
+
+    const pointX =
+        left + (currentDepth / 10) * graphWidth;
+
+    const pointY =
+        top + graphHeight - (currentPressure / 120) * graphHeight;
+
+    ctx.save();
+
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(242, 169, 0, .8)";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(pointX, pointY);
+    ctx.lineTo(pointX, top + graphHeight);
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(pointX, pointY, 7, 0, Math.PI * 2);
+
+    ctx.fillStyle = "#f2a900";
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    // Axis titles
+    ctx.fillStyle = "#203448";
+    ctx.font = "bold 12px Arial";
+
+    ctx.textAlign = "left";
+    ctx.fillText("Pressure (kPa)", left, 13);
+
+    ctx.textAlign = "center";
+    ctx.fillText("Depth (m)", left + graphWidth / 2, height - 5);
+
+    // Current point value
+    ctx.font = "bold 11px Arial";
+    ctx.fillStyle = "#9a6a00";
+
+    ctx.textAlign =
+        pointX > width - 100 ? "right" : "left";
+
+    const labelX =
+        pointX > width - 100 ? pointX - 10 : pointX + 10;
+
+    const labelY =
+        Math.max(top + 12, pointY - 12);
+
+    ctx.fillText(
+        currentPressure.toFixed(2) + " kPa",
+        labelX,
+        labelY
+    );
+}
+
+// Reset all values
+function resetSimulation() {
+
+    depthSlider.value = 5;
+    liquidSelect.value = 1000;
+
+    updateSimulation();
+}
+
+// Set the sensor to maximum depth
+function setMaximum() {
+
+    depthSlider.value = 10;
+
+    updateSimulation();
+}
+
+// Listen for user changes
+depthSlider.addEventListener("input", updateSimulation);
+
+liquidSelect.addEventListener("change", updateSimulation);
+
+// Add rising bubbles inside the water tank
+function createBubbles() {
+
+    const water = document.querySelector(".water");
+
+    for (let i = 0; i < 22; i++) {
+
+        const bubble = document.createElement("span");
+        bubble.className = "bubble";
+
+        if (i % 3 === 0) {
+            bubble.classList.add("small");
+        }
+
+        if (i % 7 === 0) {
+            bubble.classList.add("large");
+        }
+
+        bubble.style.left =
+            (5 + Math.random() * 90) + "%";
+
+        bubble.style.setProperty(
+            "--duration",
+            (5 + Math.random() * 5) + "s"
+        );
+
+        bubble.style.setProperty(
+            "--delay",
+            (-Math.random() * 9) + "s"
+        );
+
+        bubble.style.setProperty(
+            "--drift",
+            (-15 + Math.random() * 30) + "px"
+        );
+
+        water.appendChild(bubble);
+    }
+}
+
+// Start the simulation
+createRuler();
+createBubbles();
+updateSimulation();
+
+window.addEventListener("resize", function() {
+    updateSimulation();
+});
+
+</script>
+
+</body>
+</html>
